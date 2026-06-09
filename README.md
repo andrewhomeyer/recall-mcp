@@ -226,6 +226,10 @@ Configuration:
 
 ---
 
+## Credits
+
+Built by Andrew Homeyer, co-developed with Claude (Anthropic's Claude Code).
+
 ## License
 
-MIT. Built by Andrew Homeyer.
+MIT.
