@@ -30,7 +30,7 @@ behind the client is trusted.
 
 ## Threats and mitigations
 
-### T1 — Path traversal (write/read/delete outside the store)
+### T1: Path traversal (write/read/delete outside the store)
 **Threat:** A crafted `name` like `../../.ssh/authorized_keys` causes a file
 operation outside `MEMORY_DIR`.
 **Mitigation (defense in depth, two independent layers):**
@@ -42,14 +42,14 @@ operation outside `MEMORY_DIR`.
    `root + sep`. Either check failing throws before any I/O.
 Tested in `tests/store.test.ts` ("rejects path-traversal names").
 
-### T2 — Resource exhaustion / oversized writes
+### T2: Resource exhaustion / oversized writes
 **Threat:** A huge `body` or runaway writes fill the disk or bloat responses.
 **Mitigation:** `body` is capped at `MAX_BODY_CHARS` (8,000) at the schema
 boundary; `description` and `name` have length bounds; list/recall responses are
 bounded by `limit` (max 100) and a `CHARACTER_LIMIT` constant. There is no
 global quota on the number of memories (see Residual risks).
 
-### T3 — Malformed / corrupt memory files
+### T3: Malformed / corrupt memory files
 **Threat:** A hand-edited or partially-written file has missing or invalid
 frontmatter.
 **Mitigation:** `parseMemory` throws on missing `description` or an invalid
@@ -57,14 +57,14 @@ frontmatter.
 The filename stem is the source of truth for identity, so file/frontmatter
 `name` drift cannot silently mis-identify a memory.
 
-### T4 — Information disclosure through errors
+### T4: Information disclosure through errors
 **Threat:** Internal paths or stack traces leak to the client.
 **Mitigation:** Tool handlers return actionable, non-revealing messages
 (e.g. `No memory named 'x'.`). Unsafe-name errors name the input, not the
 filesystem layout. The server logs only to stderr, never stdout (stdout carries
 the protocol).
 
-### T5 — Accidental destructive action by the LLM
+### T5: Accidental destructive action by the LLM
 **Threat:** The model deletes or overwrites a memory the user didn't intend.
 **Mitigation:** `recall_delete` is annotated `destructiveHint: true` and
 `recall_write` overwrite semantics are documented, so clients can gate or

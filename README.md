@@ -119,9 +119,41 @@ You don't push buttons or learn commands. You just talk to your assistant normal
 
 Your assistant decides when to use its memory on its own, the same way a good assistant would glance at their notebook before answering.
 
-### Where your memories live
+## Your memory grows with you
 
-Every memory is a plain text file in a folder on your computer (by default, a hidden `.recall` folder in your home directory). You can open them in any text editor. Each one has a short label, a one-line summary, a category, and the note itself. Nothing is hidden or locked away.
+The more you use `recall`, the more useful it gets. Whenever something is worth keeping, just tell your assistant to remember it. A simple habit that works well: once a week, take a minute to tell it the handful of new things worth holding onto. New preferences, a decision you made, a fact about a project. Over a few months it builds into a genuine picture of you and your work, and you stop having to re-explain the basics.
+
+You can also tend it by hand. Because every memory is a plain text file, you can open the folder, fix a detail, delete something that is no longer true, or add a note yourself. There is no database and no account. It is just text.
+
+## Take it from one assistant to another
+
+Your memory is a folder of files, so it travels the way any folder does. This is one of the biggest differences from built-in memory:
+
+- **Use it in two apps at once.** By default, every app you connect points at the same folder, so a memory you save in Claude Desktop is instantly available in Cursor, Claude Code, or anything else you have set up.
+- **Move to a new computer.** Copy the folder across, install `recall` on the new machine, and everything is there.
+- **Switch tools entirely.** If you stop using one assistant and start using another, your memory stays with you. It was never locked inside the old one.
+
+## Where your memories live (and how to back them up)
+
+By default, your memories live in a hidden folder called `.recall` in your home directory. Each memory is a plain text file with a short label, a one-line summary, a category, and the note itself. You can open them in any text editor. Nothing is hidden or locked away, and you can keep them there without ever thinking about it.
+
+If you want them **backed up automatically** or **synced across your devices**, put the folder inside a service you already use, like Dropbox, iCloud Drive, or Google Drive, and tell `recall` where it is. For example, to keep your memory in Dropbox, add one line to your setup:
+
+```json
+{
+  "mcpServers": {
+    "recall": {
+      "command": "node",
+      "args": ["REPLACE_WITH_YOUR_HOME/recall-mcp/dist/index.js"],
+      "env": {
+        "RECALL_MEMORY_DIR": "REPLACE_WITH_YOUR_HOME/Dropbox/recall-memory"
+      }
+    }
+  }
+}
+```
+
+Now your memory is backed up by Dropbox and follows you to every device signed into it. (Developers: point `RECALL_MEMORY_DIR` at a git repository instead, and you get a full version history of every change your assistant makes.)
 
 ---
 

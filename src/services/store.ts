@@ -85,7 +85,7 @@ export async function rebuildIndex(): Promise<void> {
   const memories = await listMemories();
   const lines = ["# Memory Index", ""];
   for (const m of memories) {
-    lines.push(`- [${m.name}](${m.name}.md) (${m.type}) — ${m.description}`);
+    lines.push(`- [${m.name}](${m.name}.md) (${m.type}): ${m.description}`);
   }
   await writeFile(join(root, INDEX_FILENAME), lines.join("\n") + "\n", "utf8");
 }

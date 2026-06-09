@@ -20,7 +20,7 @@ export function formatIndexMarkdown(memories: Memory[]): string {
   if (memories.length === 0) return "No memories found.";
   const lines = [`# Memories (${memories.length})`, ""];
   for (const m of memories) {
-    lines.push(`- **${m.name}** (${m.type}) — ${m.description}`);
+    lines.push(`- **${m.name}** (${m.type}): ${m.description}`);
   }
   return lines.join("\n");
 }
@@ -30,7 +30,7 @@ export function formatScoredMarkdown(query: string, scored: ScoredMemory[]): str
   if (scored.length === 0) return `No memories matched "${query}".`;
   const lines = [`# Recall: "${query}" (${scored.length} match${scored.length === 1 ? "" : "es"})`, ""];
   for (const { memory, score } of scored) {
-    lines.push(`- **${memory.name}** (${memory.type}, score ${score}) — ${memory.description}`);
+    lines.push(`- **${memory.name}** (${memory.type}, score ${score}): ${memory.description}`);
   }
   return lines.join("\n");
 }

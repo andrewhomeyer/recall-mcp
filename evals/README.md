@@ -6,8 +6,8 @@ fictional coffee roastery, so answers are stable and contain nothing sensitive.
 
 ## Files
 
-- `seed.mjs` — populates a memory store with the synthetic dataset (11 memories).
-- `evaluation.xml` — 10 question/answer pairs, verifiable by string comparison.
+- `seed.mjs`: populates a memory store with the synthetic dataset (11 memories).
+- `evaluation.xml`: 10 question/answer pairs, verifiable by string comparison.
 
 ## How to run
 
