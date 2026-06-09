@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.log
+.env
+.env.*
+.DS_Store
+
+# Local memory stores used while developing / demoing
+memories/
+.recall/
