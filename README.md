@@ -16,7 +16,7 @@ It's built to be simple enough for people who are brand new to this. No coding r
 
 Here's the kind of thing it makes possible:
 
-> **You:** Remember that I prefer short, plain-language answers and that my business is called Homeyer Mortgage.
+> **You:** Remember that I prefer short, plain-language answers and that my business is called Birchwood Bakery.
 >
 > **Assistant:** Saved. *(writes a memory)*
 >
@@ -24,7 +24,7 @@ Here's the kind of thing it makes possible:
 >
 > **You:** Draft a welcome note for a new client.
 >
-> **Assistant:** *(quietly looks up what it knows about you, then writes a short, plain-language note signed Homeyer Mortgage)*
+> **Assistant:** *(quietly looks up what it knows about you, then writes a short, plain-language note signed Birchwood Bakery)*
 
 ---
 
@@ -59,13 +59,15 @@ When the last command finishes, `recall` is ready. You won't need to do this aga
 
 ---
 
-## Connect it to Claude Desktop
+## Connect it to your AI assistant
 
-This tells the Claude Desktop app to start using your new memory.
+`recall` works with any app that supports **MCP** (Model Context Protocol, the open standard for plugging tools into AI assistants). The setup is the same everywhere: you point the app at `node ~/recall-mcp/dist/index.js`. By default every app you connect shares the *same* memory, so what you tell one, the others know too.
+
+### Claude Desktop
 
 1. Open **Claude Desktop**.
 2. In the menu bar, open **Settings → Developer → Edit Config**. This opens a file called `claude_desktop_config.json`.
-3. Paste this inside it (if there's already text there, ask Claude to help you merge it in):
+3. Paste the `recall` block below inside it (if there's already text there, ask your assistant to help you merge it in):
 
 ```json
 {
@@ -81,12 +83,28 @@ This tells the Claude Desktop app to start using your new memory.
 4. Replace `REPLACE_WITH_YOUR_HOME` with your home folder path. To find it, type `echo $HOME` in Terminal and paste what it prints. (For example: `/Users/yourname`.)
 5. **Fully quit and reopen Claude Desktop.**
 
-You're done. You'll know it worked because you can now ask Claude to remember things and they'll stick.
+### Claude Code
 
-> Using **Claude Code** instead of the desktop app? It's one line:
-> ```bash
-> claude mcp add recall -- node ~/recall-mcp/dist/index.js
-> ```
+One line in Terminal:
+
+```bash
+claude mcp add recall -- node ~/recall-mcp/dist/index.js
+```
+
+### Cursor
+
+Open (or create) the file `~/.cursor/mcp.json` and paste the same `recall` block shown for Claude Desktop above. Restart Cursor.
+
+### Cline, Windsurf, Zed, and any other MCP app
+
+They all use the identical pattern. Wherever the app lists its "MCP servers," add one named `recall` with:
+
+- **command:** `node`
+- **argument:** the full path to your `recall-mcp/dist/index.js`
+
+If an app supports MCP, `recall` works with it. You built it once; every app shares it.
+
+You'll know it worked when you can ask your assistant to remember something, start a brand-new conversation, and it still knows.
 
 ---
 
@@ -107,6 +125,18 @@ Every memory is a plain text file in a folder on your computer (by default, a hi
 
 ---
 
+## "Doesn't my AI already have memory?"
+
+Some AI apps do include a built-in memory. `recall` is different in three ways that tend to matter once you rely on it:
+
+- **You own it.** Your memories are plain files on your own computer, not stored on a company's servers. You can read, back up, copy, or delete them yourself, anytime.
+- **It's portable.** The same memory works across every app you connect it to. Built-in memory is usually locked to the one product it came with. Switch apps and it doesn't come with you.
+- **It's durable.** Because it's just files you control, it survives app updates, account resets, and changing tools. Nothing can quietly forget or wipe it behind the scenes.
+
+The honest trade-off: if you only ever use one AI app and never care to see or move your memories, that app's built-in memory may be all you need. `recall` is for when you want your memory to be *yours*, and to outlast any single app.
+
+---
+
 ## Under the hood (for developers)
 
 `recall` is an [MCP](https://modelcontextprotocol.io) server written in TypeScript on the official SDK. It runs locally over stdio as a subprocess of the client.
@@ -118,11 +148,11 @@ A **memory** is one atomic fact stored as a single Markdown file with YAML front
 ```markdown
 ---
 name: client-tone
-description: How Andrew likes client-facing copy written
+description: How the owner likes client-facing copy written
 type: feedback
 ---
 
-Short, plain-language, no jargon. Signed "Homeyer Mortgage". See [[brand-voice]].
+Short, plain-language, no jargon. Signed "Birchwood Bakery". See [[brand-voice]].
 ```
 
 - **Typed.** Every memory is one of `user`, `feedback`, `project`, or `reference`.
