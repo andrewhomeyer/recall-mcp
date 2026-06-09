@@ -39,6 +39,19 @@ await client.callTool({
   },
 });
 
+// Overwrite safety: a second write to an existing name must be refused...
+const conflict = await client.callTool({
+  name: "recall_write",
+  arguments: { name: "renewal-window", description: "should be refused", type: "project", body: "nope" },
+});
+console.log("CONFLICT:", conflict.isError === true, "->", conflict.structuredContent.action);
+// ...unless overwrite is explicitly set.
+const overwritten = await client.callTool({
+  name: "recall_write",
+  arguments: { name: "renewal-window", description: "updated on purpose", type: "project", body: "Renew between 30 and 180 days. See [[renewal-policy]].", overwrite: true },
+});
+console.log("OVERWRITE:", overwritten.structuredContent.action);
+
 const search = await client.callTool({
   name: "recall_search",
   arguments: { query: "renewal", response_format: "json" },

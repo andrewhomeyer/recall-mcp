@@ -4,7 +4,7 @@
 
 Normally, when you close a chat with an AI assistant, it forgets everything. Next time, you start from scratch. `recall` fixes that. It's a small add-on that gives your assistant a notebook it can write to and read back later, so the things you tell it once, it remembers for good.
 
-It's built to be simple enough for people who are brand new to this. No coding required to use it.
+It's built to be simple enough for people who are brand new to this. Using it day to day takes no coding at all. The one-time setup is a few copy-paste commands, walked through below.
 
 ---
 
@@ -12,7 +12,7 @@ It's built to be simple enough for people who are brand new to this. No coding r
 
 - **Stop repeating yourself.** Tell your assistant your preferences, your projects, or facts about your work once. It remembers them next time.
 - **Keep notes your assistant can actually use.** Decisions, reminders, how-you-like-things-done. Your assistant can look them up on its own when they're relevant.
-- **Your memory, your files.** Everything is saved as plain text files on your own computer. Nothing goes to the cloud. You can open and read them anytime.
+- **Your memory, your files.** Memories are saved as plain text files on your own computer that you can open and read anytime. They stay local by default (see the short privacy note below for the full picture).
 
 Here's the kind of thing it makes possible:
 
@@ -30,11 +30,12 @@ Here's the kind of thing it makes possible:
 
 ## What you need first
 
-`recall` runs on a free tool called **Node.js**. If you don't have it:
+Two free tools, installed once:
 
-1. Go to **https://nodejs.org**
-2. Download the version that says **"LTS"** (it's the recommended one).
-3. Open the downloaded file and click through the installer. That's it.
+1. **Node.js** (this is what runs `recall`). Go to **https://nodejs.org**, download the version marked **"LTS"**, open it, and click through the installer.
+2. **Git** (this is used to download `recall` in the next step). Most Macs already have it. To check, type `git --version` in Terminal; if it prints a version number, you're set. If not, it will offer to install it, or you can get it from **https://git-scm.com**.
+
+> Prefer not to touch Git at all? Once `recall` is on GitHub, you can click the green **Code** button on its page, choose **Download ZIP**, unzip it into your home folder, and skip the `git clone` line in the next step.
 
 You only ever do this once.
 
@@ -123,7 +124,7 @@ Your assistant decides when to use its memory on its own, the same way a good as
 
 The more you use `recall`, the more useful it gets. Whenever something is worth keeping, just tell your assistant to remember it. A simple habit that works well: once a week, take a minute to tell it the handful of new things worth holding onto. New preferences, a decision you made, a fact about a project. Over a few months it builds into a genuine picture of you and your work, and you stop having to re-explain the basics.
 
-You can also tend it by hand. Because every memory is a plain text file, you can open the folder, fix a detail, delete something that is no longer true, or add a note yourself. There is no database and no account. It is just text.
+You can also tend it by hand. Because every memory is a plain text file, you can open the folder, fix a detail, delete something that is no longer true, or add a note yourself. There is no database and no account. It is just text. (If a hand-edited file gets garbled, `recall` simply skips that one file and keeps working.)
 
 ## Take it from one assistant to another
 
@@ -155,13 +156,22 @@ If you want them **backed up automatically** or **synced across your devices**, 
 
 Now your memory is backed up by Dropbox and follows you to every device signed into it. (Developers: point `RECALL_MEMORY_DIR` at a git repository instead, and you get a full version history of every change your assistant makes.)
 
+### A quick note on privacy
+
+`recall` stores your memories on your own computer by default. Two honest things to keep in mind:
+
+- **Recalling a memory shares it with your assistant.** When your assistant looks up a memory, that text becomes part of your conversation, so it is sent to your assistant's provider just like anything else you say to it.
+- **Syncing puts the files with your sync service.** If you choose to sync the folder (Dropbox, iCloud, Google Drive), those files are stored by that service.
+
+So treat memories like notes, not a vault. **Don't store passwords, API keys, or other secrets in them.**
+
 ---
 
 ## "Doesn't my AI already have memory?"
 
 Some AI apps do include a built-in memory. `recall` is different in three ways that tend to matter once you rely on it:
 
-- **You own it.** Your memories are plain files on your own computer, not stored on a company's servers. You can read, back up, copy, or delete them yourself, anytime.
+- **You own it.** Your memories are plain files on your own computer. You can read, back up, copy, move, or delete them yourself, anytime.
 - **It's portable.** The same memory works across every app you connect it to. Built-in memory is usually locked to the one product it came with. Switch apps and it doesn't come with you.
 - **It's durable.** Because it's just files you control, it survives app updates, account resets, and changing tools. Nothing can quietly forget or wipe it behind the scenes.
 
@@ -191,12 +201,13 @@ Short, plain-language, no jargon. Signed "Birchwood Bakery". See [[brand-voice]]
 - **Recalled by relevance.** A query is scored against each memory; a hit in the `name` outweighs the `description`, which outweighs the `body` (weights 10 / 3 / 1, credited once per field). Non-matches score 0 and are dropped.
 - **Linked.** `[[wikilink]]` references in a body build a lightweight graph between memories.
 - **Indexed.** A human-readable `MEMORY.md` index is rebuilt on every write and delete.
+- **Resilient.** A single malformed memory file is skipped (with a stderr warning) rather than breaking listing, search, or the index.
 
 ### Tools
 
 | Tool | Purpose | Read-only |
 |---|---|---|
-| `recall_write` | Create or overwrite a memory (upsert) | no |
+| `recall_write` | Create a memory; refuses to overwrite unless `overwrite: true` | no |
 | `recall_get` | Fetch one memory by name, with its full body | yes |
 | `recall_search` | Recall memories relevant to a query, ranked | yes |
 | `recall_list` | List memories (index view), paginated | yes |
@@ -207,7 +218,7 @@ Read tools accept `response_format: "markdown" | "json"`.
 
 ### Security
 
-Memory names are constrained to a kebab-case slug at the schema boundary, and the file store independently re-validates and verifies every resolved path stays inside the memory directory. Path traversal is rejected at two layers. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for the full model.
+Memory names are constrained to a kebab-case slug at the schema boundary, and the file store independently re-validates and verifies every resolved path stays inside the memory directory. Path traversal is rejected at two layers. `recall_write` will not overwrite an existing memory unless `overwrite: true` is passed, so a durable memory is never clobbered by accident. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for the full model.
 
 ### Develop and test
 

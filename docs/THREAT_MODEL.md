@@ -66,11 +66,13 @@ the protocol).
 
 ### T5: Accidental destructive action by the LLM
 **Threat:** The model deletes or overwrites a memory the user didn't intend.
-**Mitigation:** `recall_delete` is annotated `destructiveHint: true` and
-`recall_write` overwrite semantics are documented, so clients can gate or
-confirm. Annotations are hints, not guarantees: the client is responsible for
-confirmation UX. Deletes are idempotent (deleting a missing memory is a safe
-no-op).
+**Mitigation:** `recall_write` is safe by default: writing to a name that
+already exists is refused and returns a `conflict` unless the caller passes
+`overwrite: true`, so a durable memory is never clobbered without intent.
+`recall_delete` is annotated `destructiveHint: true` so clients can gate or
+confirm it, and deletes are idempotent (deleting a missing memory is a safe
+no-op). Annotations are hints, not guarantees: the client remains responsible
+for any confirmation UX.
 
 ## Out of scope (by design)
 

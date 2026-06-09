@@ -61,8 +61,16 @@ export async function listMemories(): Promise<Memory[]> {
     if (!entry.endsWith(".md") || entry === INDEX_FILENAME) continue;
     const name = entry.slice(0, -3);
     if (!SAFE_NAME_RE.test(name)) continue;
-    const raw = await readFile(join(root, entry), "utf8");
-    memories.push(parseMemory(name, raw));
+    try {
+      const raw = await readFile(join(root, entry), "utf8");
+      memories.push(parseMemory(name, raw));
+    } catch (error) {
+      // Isolate a single bad file (e.g. a malformed hand-edit) so it cannot
+      // break listing, search, or the index. Warn on stderr and skip it.
+      console.error(
+        `recall: skipping unreadable memory '${entry}': ${(error as Error).message}`,
+      );
+    }
   }
   return memories.sort((a, b) => a.name.localeCompare(b.name));
 }

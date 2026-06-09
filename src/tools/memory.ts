@@ -56,22 +56,27 @@ export function registerMemoryTools(server: McpServer): void {
     "recall_write",
     {
       title: "Write Memory",
-      description: `Create or overwrite a memory: one atomic fact stored as a Markdown file.
+      description: `Create a new memory, or replace an existing one only when you explicitly allow it.
 
-Use this to persist something worth remembering across sessions. If a memory with the same name already exists it is overwritten (upsert). [[wikilink]] references in the body are detected automatically and exposed via recall_links.
+Persists one atomic fact as a Markdown file. This is safe by default: if a memory with the same name already exists, the write is refused and a conflict is returned, so a durable memory is never overwritten by accident. Pass overwrite: true to replace it on purpose. [[wikilink]] references in the body are detected automatically and exposed via recall_links.
 
 Args:
-  - name: kebab-case slug, unique, also the filename (e.g. "renewal-window")
+  - name: kebab-case slug, also the filename (e.g. "renewal-window")
   - description: one-line summary; this is the primary signal recall ranks against
   - type: one of 'user', 'feedback', 'project', 'reference'
   - body: the fact itself, in Markdown; may reference other memories with [[name]]
+  - overwrite: set true to replace an existing memory of the same name (default false)
 
-Returns the stored memory and whether it was created or updated.`,
+Returns the stored memory and whether it was 'created' or 'updated', or a 'conflict' if a memory with that name already exists and overwrite is false.`,
       inputSchema: z.object({
         name: MemoryNameSchema,
         description: MemoryDescriptionSchema,
         type: MemoryTypeSchema,
         body: MemoryBodySchema,
+        overwrite: z
+          .boolean()
+          .default(false)
+          .describe("Replace an existing memory of the same name (default false)"),
       }).strict(),
       annotations: {
         readOnlyHint: false,
@@ -80,8 +85,18 @@ Returns the stored memory and whether it was created or updated.`,
         openWorldHint: false,
       },
     },
-    async ({ name, description, type, body }) => {
-      const existed = (await readMemory(name)) !== null;
+    async ({ name, description, type, body, overwrite }) => {
+      const existing = await readMemory(name);
+      if (existing && !overwrite) {
+        return {
+          content: [{
+            type: "text",
+            text: `A memory named '${name}' already exists. Pass overwrite: true to replace it, or use a different name.`,
+          }],
+          structuredContent: { action: "conflict", memory: toSummary(existing) },
+          isError: true,
+        };
+      }
       const memory = await writeMemory({
         name,
         description,
@@ -89,7 +104,7 @@ Returns the stored memory and whether it was created or updated.`,
         body,
         links: extractLinks(body),
       });
-      const action = existed ? "updated" : "created";
+      const action = existing ? "updated" : "created";
       return {
         content: [{ type: "text", text: `Memory '${name}' ${action}.` }],
         structuredContent: { action, memory: toSummary(memory) },

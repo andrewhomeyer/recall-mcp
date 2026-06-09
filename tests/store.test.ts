@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -44,6 +44,15 @@ describe("store round-trip", () => {
     expect(await deleteMemory("weather-bot")).toBe(true);
     expect(await deleteMemory("weather-bot")).toBe(false);
     expect(await readMemory("weather-bot")).toBeNull();
+  });
+
+  it("skips a corrupt file instead of breaking the whole list", async () => {
+    await writeMemory(makeMemory("good-note", "a valid memory", "reference", "fine."));
+    // A hand-edited file with no valid frontmatter. parseMemory would throw on it.
+    writeFileSync(join(dir, "broken.md"), "this file has no frontmatter at all\n");
+    const all = await listMemories();
+    expect(all.some((m) => m.name === "good-note")).toBe(true);
+    expect(all.some((m) => m.name === "broken")).toBe(false);
   });
 
   it("rejects path-traversal names at the storage boundary", () => {
