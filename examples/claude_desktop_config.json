@@ -1,0 +1,12 @@
+{
+  "_comment": "Example Claude Desktop config. Copy the 'recall' block into your own claude_desktop_config.json (Settings > Developer > Edit Config). Replace the path with the absolute path to your built dist/index.js. RECALL_MEMORY_DIR is optional; it defaults to ~/.recall/memories.",
+  "mcpServers": {
+    "recall": {
+      "command": "node",
+      "args": ["/Users/yourname/recall-mcp/dist/index.js"],
+      "env": {
+        "RECALL_MEMORY_DIR": "/Users/yourname/.recall/memories"
+      }
+    }
+  }
+}

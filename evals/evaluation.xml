@@ -1,0 +1,48 @@
+<evaluation>
+  <!--
+    These questions are answerable by an agent connected to recall after
+    loading the synthetic dataset in seed.mjs. Each requires recalling and/or
+    cross-referencing stored memories. Answers are stable and verifiable by
+    string comparison. See README.md in this folder for how to run.
+  -->
+  <qa_pair>
+    <question>What roaster does Tidepool Coffee use? Give the model name.</question>
+    <answer>Loring S15 Falcon</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which day of the week is the Tidepool Coffee cafe closed?</question>
+    <answer>Mondays</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How much does the Tidepool Plus subscription tier cost per month?</question>
+    <answer>$30</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which two bean origins make up the Ebb house blend?</question>
+    <answer>Colombian and Ethiopian</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>On which two days of the week does Tidepool roast its beans?</question>
+    <answer>Mondays and Thursdays</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many wholesale accounts does Tidepool Coffee currently have?</question>
+    <answer>three</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>The newsletter-cadence memory links to one other memory. What is its name?</question>
+    <answer>writing-tone</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What memory type (category) is assigned to the memory describing how Maya likes copy written?</question>
+    <answer>feedback</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which country is the focus of Tidepool's 2026 single-origin sourcing goal?</question>
+    <answer>Guatemala</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>What are the two brand colors for Tidepool Coffee?</question>
+    <answer>deep teal and sand</answer>
+  </qa_pair>
+</evaluation>

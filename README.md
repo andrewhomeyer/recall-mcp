@@ -1,0 +1,169 @@
+# recall
+
+**Give your AI assistant a memory it keeps between conversations.**
+
+Normally, when you close a chat with an AI assistant, it forgets everything. Next time, you start from scratch. `recall` fixes that. It's a small add-on that gives your assistant a notebook it can write to and read back later, so the things you tell it once, it remembers for good.
+
+It's built to be simple enough for people who are brand new to this. No coding required to use it.
+
+---
+
+## What it's good for
+
+- **Stop repeating yourself.** Tell your assistant your preferences, your projects, or facts about your work once. It remembers them next time.
+- **Keep notes your assistant can actually use.** Decisions, reminders, how-you-like-things-done. Your assistant can look them up on its own when they're relevant.
+- **Your memory, your files.** Everything is saved as plain text files on your own computer. Nothing goes to the cloud. You can open and read them anytime.
+
+Here's the kind of thing it makes possible:
+
+> **You:** Remember that I prefer short, plain-language answers and that my business is called Homeyer Mortgage.
+>
+> **Assistant:** Saved. *(writes a memory)*
+>
+> *...a week later, in a brand-new conversation...*
+>
+> **You:** Draft a welcome note for a new client.
+>
+> **Assistant:** *(quietly looks up what it knows about you, then writes a short, plain-language note signed Homeyer Mortgage)*
+
+---
+
+## What you need first
+
+`recall` runs on a free tool called **Node.js**. If you don't have it:
+
+1. Go to **https://nodejs.org**
+2. Download the version that says **"LTS"** (it's the recommended one).
+3. Open the downloaded file and click through the installer. That's it.
+
+You only ever do this once.
+
+---
+
+## Install it (the simple way)
+
+Copy and paste these lines one at a time into your **Terminal** (on Mac: press `Cmd+Space`, type "Terminal", press Enter):
+
+```bash
+# 1. Download recall into a folder in your home directory
+git clone https://github.com/andrewhomeyer/recall-mcp.git ~/recall-mcp
+
+# 2. Go into that folder
+cd ~/recall-mcp
+
+# 3. Set it up and build it (one command)
+npm install && npm run build
+```
+
+When the last command finishes, `recall` is ready. You won't need to do this again.
+
+---
+
+## Connect it to Claude Desktop
+
+This tells the Claude Desktop app to start using your new memory.
+
+1. Open **Claude Desktop**.
+2. In the menu bar, open **Settings → Developer → Edit Config**. This opens a file called `claude_desktop_config.json`.
+3. Paste this inside it (if there's already text there, ask Claude to help you merge it in):
+
+```json
+{
+  "mcpServers": {
+    "recall": {
+      "command": "node",
+      "args": ["REPLACE_WITH_YOUR_HOME/recall-mcp/dist/index.js"]
+    }
+  }
+}
+```
+
+4. Replace `REPLACE_WITH_YOUR_HOME` with your home folder path. To find it, type `echo $HOME` in Terminal and paste what it prints. (For example: `/Users/yourname`.)
+5. **Fully quit and reopen Claude Desktop.**
+
+You're done. You'll know it worked because you can now ask Claude to remember things and they'll stick.
+
+> Using **Claude Code** instead of the desktop app? It's one line:
+> ```bash
+> claude mcp add recall -- node ~/recall-mcp/dist/index.js
+> ```
+
+---
+
+## How to use it
+
+You don't push buttons or learn commands. You just talk to your assistant normally:
+
+- **To save something:** *"Remember that..."* or *"Make a note that..."*
+- **To recall something:** *"What do you know about...?"* or *"Look up my notes on..."*
+- **To review:** *"List everything you've remembered."*
+- **To forget something:** *"Delete the note about..."*
+
+Your assistant decides when to use its memory on its own, the same way a good assistant would glance at their notebook before answering.
+
+### Where your memories live
+
+Every memory is a plain text file in a folder on your computer (by default, a hidden `.recall` folder in your home directory). You can open them in any text editor. Each one has a short label, a one-line summary, a category, and the note itself. Nothing is hidden or locked away.
+
+---
+
+## Under the hood (for developers)
+
+`recall` is an [MCP](https://modelcontextprotocol.io) server written in TypeScript on the official SDK. It runs locally over stdio as a subprocess of the client.
+
+### Design
+
+A **memory** is one atomic fact stored as a single Markdown file with YAML frontmatter:
+
+```markdown
+---
+name: client-tone
+description: How Andrew likes client-facing copy written
+type: feedback
+---
+
+Short, plain-language, no jargon. Signed "Homeyer Mortgage". See [[brand-voice]].
+```
+
+- **Typed.** Every memory is one of `user`, `feedback`, `project`, or `reference`.
+- **Recalled by relevance.** A query is scored against each memory; a hit in the `name` outweighs the `description`, which outweighs the `body` (weights 10 / 3 / 1, credited once per field). Non-matches score 0 and are dropped.
+- **Linked.** `[[wikilink]]` references in a body build a lightweight graph between memories.
+- **Indexed.** A human-readable `MEMORY.md` index is rebuilt on every write and delete.
+
+### Tools
+
+| Tool | Purpose | Read-only |
+|---|---|---|
+| `recall_write` | Create or overwrite a memory (upsert) | no |
+| `recall_get` | Fetch one memory by name, with its full body | yes |
+| `recall_search` | Recall memories relevant to a query, ranked | yes |
+| `recall_list` | List memories (index view), paginated | yes |
+| `recall_links` | Find inbound/outbound `[[links]]` for a memory | yes |
+| `recall_delete` | Permanently delete a memory | no |
+
+Read tools accept `response_format: "markdown" | "json"`.
+
+### Security
+
+Memory names are constrained to a kebab-case slug at the schema boundary, and the file store independently re-validates and verifies every resolved path stays inside the memory directory. Path traversal is rejected at two layers. See [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md) for the full model.
+
+### Develop and test
+
+```bash
+npm install
+npm run build        # compile TypeScript to dist/
+npm test             # unit + integration + end-to-end stdio tests
+node scripts/smoke.mjs   # drive the built server with a real MCP client
+```
+
+Configuration:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `RECALL_MEMORY_DIR` | `~/.recall/memories` | Where memory files are stored |
+
+---
+
+## License
+
+MIT. Built by Andrew Homeyer.
